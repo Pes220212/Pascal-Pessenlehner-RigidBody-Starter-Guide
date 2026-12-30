@@ -1,3 +1,20 @@
+
+# Ignore generated Unity folders everywhere
+**/[Ll]ibrary/
+**/[Tt]emp/
+**/[Oo]bj/
+**/[Ll]ogs/
+**/[Uu]ser[Ss]ettings/
+
+# Ignore IDE folders
+**/.idea/
+**/.vs/
+
+# Ignore generated build folders
+**/[Bb]uild/
+**/[Bb]uilds/
+**/target/
+
 # This .gitignore file should be placed at the root of your Unity project directory
 #
 # Get latest from https://github.com/github/gitignore/blob/main/Unity.gitignore
