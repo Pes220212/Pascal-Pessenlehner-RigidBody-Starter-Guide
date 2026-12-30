@@ -1,0 +1,255 @@
+= Starter Guide: RigidBody in Unity
+Pascal Pessenlehner
+
+:toc:
+:toclevels: 3
+
+== Einführung
+
+Dieser Starter Guide erklärt, wie man in Unity 3D einen RigidBody verwendet. Es wird erklärt, wie man:
+
+* ein Projekt in Unity erstellt,
+* ein Objekt in Unity erstellt,
+* einem Objekt einen RigidBody hinzufügt und
+* den RigidBody mit einem Skript manipuliert.
+
+<<<
+
+== Voraussetzungen
+
+* Unity und Unity Hub
+* Code-Editor für C#
+
+<<<
+
+== Szene und Spiel erstellen
+
+=== Schritt 1: Unity Hub starten
+
+Der Unity Hub kann wie jede andere App gestartet werden. Sobald man den Unity Hub geöffnet und sich angemeldet hat, sollte man eine Liste an Projekten sehen oder eine leere Seite, falls man noch kein Projekt erstellt hat.
+
+Um ein neues Projekt zu erstellen, muss man den blauen Knopf *+ New project* drücken.
+
+<<<
+
+=== Schritt 2: Projekt erstellen
+
+Wir wählen ein *Universal 3D*-Projekt aus, damit wir ein leeres 3D-Projekt haben. Ein 2D-Projekt würde auch funktionieren, allerdings müsste man dann den RigidBody2D anstatt des normalen RigidBody verwenden. Dieser verwendet nicht nur `Vector2` anstatt `Vector3`, sondern auch ein komplett anderes Physik-System. In Skripten funktionieren die beiden Systeme ähnlich, sind aber auf 2D beziehungsweise 3D angepasst, wodurch es Unterschiede gibt.
+
+Man kann dem Projekt einen beliebigen Namen und Speicherort geben. In diesem Fall heißt das Projekt *RigidBody in Unity*.
+
+Als Editor-Version würde ich immer die aktuelle Version verwenden. Zur Zeit der Erstellung des Starter Guides war es die Version *6000.3.23f1*.
+
+<<<
+
+=== Schritt 3: Objekt erstellen
+
+Die Startszene (`SampleScene`) ist nicht komplett leer, allerdings können wir die meisten Dinge in der Szene ignorieren.
+
+Im unteren Feld befinden sich alle Assets. In diesem Bereich können Dinge wie Skripte gespeichert werden. Diese Assets sind nicht im Spielfeld, sondern eher wie ein Werkzeugkasten mit all den Dingen, welche man verwenden kann.
+
+In der linken Leiste, der *Hierarchy*, sieht man die Objekte in der aktuellen Szene. Diese sind im Spielfeld. Dort werden wir unser Objekt erstellen.
+
+. Rechtsklick auf die *Hierarchy*.
+. Die Maus über *3D Objects* bewegen.
+. Auf *Cube* klicken.
+
+Mit der *Enter*-Taste kann der Name des Objekts gespeichert werden. Dieser Name kann oben rechts im Inspector oder links in der Hierarchy geändert werden. Jetzt gibt es einen Würfel. Falls wir den Start-Knopf klicken, wird es zwar starten, aber der Würfel wird nicht fallen. Um das zu ändern, müssen wir dem Würfel etwas hinzufügen. Der Würfel startet nur mit einem `BoxCollider`; dieser macht allerdings nichts ohne ein anderes Objekt.
+
+<<<
+
+=== Schritt 4: Rigidbody-Komponente hinzufügen
+
+Der RigidBody ist eine Komponente in Unity. Eine Komponente ist etwas, welches man zu einem Objekt hinzufügen kann, um etwas an dem Objekt hinzuzufügen. Eine Komponente kann vorgefertigt (wie der RigidBody) oder selbst als Skript erstellt werden.
+
+. Im Inspector ganz nach unten scrollen, bis man den *Add Component*-Knopf sieht.
+. Den *Add Component*-Knopf anklicken.
+. In der Suchleiste nach *RigidBody* suchen.
+. Auf *RigidBody* klicken, um die Komponente hinzuzufügen.
+
+Jetzt haben wir einen Würfel, der fallen kann. Um das zu probieren, kann man oben den Start-Knopf klicken.
+
+Im Inspector kann man jetzt auch die RigidBody-Komponente sehen. Dort kann man sie mit Werten wie Masse, Gravitation oder Kollisionserkennung verändern. Diese werden wir allerdings vorerst nicht verändern.
+
+<<<
+
+=== Schritt 5: Boden hinzufügen
+
+Weil wir nicht wollen, dass der Würfel einfach ins Nichts fällt, sondern im Bild bleibt, werden wir einen kleinen, einfachen Boden hinzufügen.
+
+Dafür werden wir wieder einen Würfel erstellen, diesen nennen wir aber *Boden*.
+
+Es sieht jetzt so aus, als wäre es immer noch nur ein Würfel. Das liegt daran, dass beide Würfel ineinander sind. Deshalb werden wir den Würfel *Boden* links in der Hierarchy auswählen und nach unten bewegen.
+
+Man kann ihn mit dem grünen Pfeil oder mit der Y-Achse im Inspector bewegen.
+
+Danach werden wir den Scale ändern, wodurch sich der Würfel vergrößert. Das machen wir im Inspector bei *Scale*.
+
+Der Boden startet mit einer `BoxCollider`-Komponente, genau wie der Würfel. Diesen werden wir auf dem Boden lassen, und der Boden darf *keinen* RigidBody haben, damit dieser sich nicht bewegt. Durch den `BoxCollider` wird der Würfel nicht durch den Boden fallen.
+
+<<<
+
+== Skript erstellen
+
+=== Schritt 6: Skript erstellen und hinzufügen
+
+Bei diesem Schritt wird Code geschrieben. Dafür verwenden wir ein `MonoBehaviour`-Skript, welches C# verwendet.
+
+Um dieses zu erstellen, müssen wir:
+
+. Rechtsklick in `Project/Assets`.
+. Auf *Create* klicken.
+. Auf *MonoBehaviour Script* klicken.
+
+Dieses können wir dann in `RigidBodyScript` umbenennen und mit einem Doppelklick öffnen.
+
+Sobald wir das gemacht haben, können wir den Cube auswählen und das Skript als Komponente hinzufügen.
+
+<<<
+
+=== Schritt 7: Variablen hinzufügen
+
+Sobald wir das Skript im C#-Code-Editor unserer Wahl öffnen, sollte man ein Skript mit den zwei Funktionen `void Start()` und `void Update()` sehen:
+
+[source,csharp]
+----
+using UnityEngine;
+
+public class RigidBodyScript : MonoBehaviour
+{
+    private Rigidbody _rb;
+
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    void Start()
+    {
+        _rb = GetComponent<Rigidbody>();
+    }
+
+    // Update is called once per frame
+    void Update()
+    {
+    }
+}
+----
+
+Wir werden zuerst einige Variablen definieren, damit wir den RigidBody des Würfels in dem Skript beeinflussen können. Dafür werden wir die Variable `_rb` als `Rigidbody` erstellen und in `Start()` mit `GetComponent<Rigidbody>()` zuweisen.
+
+[source,csharp]
+----
+private Rigidbody _rb;
+
+void Start()
+{
+    _rb = GetComponent<Rigidbody>();
+}
+----
+
+Mit der Variable `_rb` können wir jetzt die Werte des RigidBody des Würfels (oder jenes anderen Objekts, dem wir das Skript gegeben haben) bearbeiten.
+
+<<<
+
+=== Schritt 8: Bewegung durch das Skript
+
+Normalerweise würde man das neue Input System verwenden. Da dies aber nur ein simples Skript ist, werden wir das alte verwenden. Um das alte zu aktivieren, muss man in den Project Settings im Bereich *Player* nach *Active Input System* suchen und dieses auf *old* oder *both* setzen.
+
+Sobald wir das eingestellt haben, können wir in dem Skript Funktionen wie `Input.GetKeyDown(KeyCode.A)` verwenden, um zu überprüfen, ob derzeit ein bestimmter Knopf gedrückt wird.
+
+[source,csharp]
+----
+void Update()
+{
+    if (Input.GetKeyDown(KeyCode.Space))
+    {
+        _rb.velocity = new Vector3(_rb.velocity.x, 5, _rb.velocity.z);
+    }
+}
+----
+
+Mit diesem simplen Skript werden wir jeden Frame überprüfen, ob *Space* gedrückt wird. Falls dies der Fall ist, wird die Velocity/Geschwindigkeit des Würfels in Richtung Y auf 5 gesetzt. Dadurch sollte der Würfel springen, wenn wir *Space* drücken. X und Z bleiben dabei so, wie sie sind. Um einen einfachen Controller für einen Spieler zu erstellen, können wir beispielsweise die WASD-Tasten verwenden, um die Velocity des Charakters in alle vier Richtungen zu verändern.
+
+[source,csharp]
+----
+void Update()
+{
+    if (Input.GetKeyDown(KeyCode.Space))
+    {
+        _rb.linearVelocity = new Vector3(_rb.linearVelocity.x, 5, _rb.linearVelocity.z);
+    }
+
+    if (Input.GetKeyDown(KeyCode.W))
+    {
+        _rb.linearVelocity = new Vector3(_rb.linearVelocity.x, _rb.linearVelocity.y, 2.5f);
+    }
+
+    if (Input.GetKeyDown(KeyCode.A))
+    {
+        _rb.linearVelocity = new Vector3(-2.5f, _rb.linearVelocity.y, _rb.linearVelocity.z);
+    }
+
+    if (Input.GetKeyDown(KeyCode.S))
+    {
+        _rb.linearVelocity = new Vector3(_rb.linearVelocity.x, _rb.linearVelocity.y, -2.5f);
+    }
+
+    if (Input.GetKeyDown(KeyCode.D))
+    {
+        _rb.linearVelocity = new Vector3(2.5f, _rb.linearVelocity.y, _rb.linearVelocity.z);
+    }
+}
+----
+
+Jetzt kann man den Würfel bewegen. Allerdings wird einfach die Geschwindigkeit gesetzt, anstatt eine Kraft auf den Würfel einwirken zu lassen.
+
+[source,csharp]
+----
+_rb.AddForce(0, 250, 0);
+----
+
+Indem wir eine Kraft wirken lassen, anstatt einfach die Geschwindigkeit zu setzen, können wir jetzt öfters dieselbe Taste klicken und dadurch den Würfel immer schneller machen, da wir immer mehr Kraft auf den Würfel ausüben. Außerdem wird bei einem Richtungswechsel nicht abrupt die Richtung gewechselt, sondern nur dann, wenn genug Energie einwirkt. Zum Beispiel: Falls mit 100 Energie nach links und mit 250 Energie nach rechts eingewirkt wird, geht der Würfel mit 150 Energie nach rechts.
+
+Um die Rotation eines Objekts zu ändern, kann man entweder `Rotation` oder `AddTorque` verwenden. Für dieses Beispiel verwenden wir `AddTorque`, weil `Rotation` das Objekt direkt in die Position gibt, anstatt Energie hinzuzufügen.
+
+[source,csharp]
+----
+_rb.AddTorque(0, -20, 0);
+----
+
+Mit diesem Code wird das Objekt leicht nach rechts gedreht. Wenn das Objekt nicht in der Luft, sondern am Boden ist, wird es sich wegen des hohen Widerstands nur sehr wenig bewegen.
+
+Es gibt keine richtige Reibung bei dem RigidBody. Allerdings kann die Masse angepasst werden, um Reibung zu simulieren. Je weniger Masse, desto weniger Reibung. Diese kann man ganz einfach im Code anpassen:
+
+[source,csharp]
+----
+_rb.mass = 0.005;
+----
+
+Die Masse kann allerdings nicht 0 sein, sondern nur `1e-07`. Je kleiner die Masse, desto stärker wirken Kräfte/Energie auf den RigidBody. Deshalb muss man bei kleinen Massen aufpassen, dass man nicht zu viel und bei sehr hoher Masse nicht zu wenig Kraft auf den RigidBody einwirken lässt.
+
+<<<
+
+=== Schritt 9: Interaktion mit anderen Objekten
+
+Für diesen Schritt müssen wir ein weiteres Objekt mit einem RigidBody erstellen. Jedes Objekt kann verwendet werden, allerdings empfehle ich eine Kugel, da man an dieser sehr gut Kollisionen erkennen kann.
+
+Wenn man mit seinem Würfel in die Kugel springt, wird sich diese bewegen und der Würfel wird langsamer.
+
+Bei der Interaktion zwischen Objekten ist die Masse auch sehr wichtig, da jetzt das eine Objekt Kräfte auf das andere Objekt ausübt.
+
+<<<
+
+=== Schritt 10: Constraints
+
+Mit Constraints kann man verschiedene Bewegungen eines Objekts sperren.
+
+[source,csharp]
+----
+_rb.constraints = RigidbodyConstraints.FreezePositionY
+    | RigidbodyConstraints.FreezePosition
+    | RigidbodyConstraints.FreezeRotationY
+    | RigidbodyConstraints.FreezeRotation
+    | RigidbodyConstraints.FreezeAll;
+----
+
+Im Code sind verschiedene Möglichkeiten zum Sperren von Bewegungen und Rotationen gezeigt. Mögliche Richtungen sind X, Y und Z. Außerdem kann man alle Positionen, alle Rotationen oder generell alles sperren.
+
+Das Sperren von bestimmten Bewegungen oder Rotationen kann verwendet werden, um zwar ein 3D-Spiel zu haben, in dem man sich beispielsweise nicht nach oben oder unten bewegen kann. Das kann oft in ShMUPs (*Shoot 'em up*-Spielen) wie *Space Invaders* verwendet werden.
